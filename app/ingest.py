@@ -7,10 +7,9 @@ import sys
 import time
 from pathlib import Path
 
-import psycopg
 from pypdf import PdfReader
 
-from . import config, models
+from . import config, db, models
 from .chunking import chunk
 from .logs import log, ms_since, setup
 
@@ -86,7 +85,7 @@ def ingest_file(conn, path):
 
 def main(folder):
     log.info("connecting to the database, then loading files from %s", folder)
-    with psycopg.connect(config.DATABASE_URL, autocommit=True) as conn:
+    with db.connect() as conn:
         conn.execute((config.ROOT / "schema.sql").read_text())
         for path in sorted(Path(folder).iterdir()):
             if path.suffix.lower() in {".pdf", ".md", ".txt"}:

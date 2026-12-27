@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from . import config, rag
+from . import config, db, rag
 from .logs import log, ms_since, request_id, setup
 
 setup()
@@ -52,7 +52,11 @@ def ask(body: Ask, request: Request):
     log.info("question received (%d chars)", len(body.question))
     log.debug("question: %s", body.question)
     client = client_key(request)
-    with psycopg.connect(config.DATABASE_URL, autocommit=True, connect_timeout=15) as conn:
+    try:
+        connection = db.connect()
+    except psycopg.OperationalError:
+        raise HTTPException(503, "Can't reach the database right now. Please try again in a minute.") from None
+    with connection as conn:
         check_limits(conn, client)
         failed = False
         try:

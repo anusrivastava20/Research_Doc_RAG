@@ -87,6 +87,7 @@ You can also put `LOG_LEVEL=DEBUG` in `.env`. DEBUG prints visitors' questions, 
 | `app/rag.py` | Search, fusion, reranking, prompt and citation check |
 | `app/models.py` | The only file that calls AI providers |
 | `app/main.py` | Web API, rate limit, daily budget and logging |
+| `app/db.py` | Connects to the database, with retries |
 | `app/logs.py` | Log format, log level and request ids |
 | `app/index.html` | The web page |
 | `schema.sql` | Database tables, created by the first ingest |
@@ -102,7 +103,7 @@ You can also put `LOG_LEVEL=DEBUG` in `.env`. DEBUG prints visitors' questions, 
 | "Something went wrong while answering" | Check the terminal for the cause. Without a payment method, Voyage allows 3 requests a minute and each question uses 2, so wait a minute. The evals ask 13 questions in a row and need higher limits |
 | `Add a price for ... in app/config.py` | Add the model to `PRICES`, or change `ANSWER_MODEL` |
 | `No module named 'groq'` | Run `pip install -r requirements-dev.txt` again |
-| `failed to resolve host` | Your DNS can't find the database. Try again, or switch to another DNS server |
+| `can't reach the database ... failed to resolve host` | Your DNS can't find the database. The app retries for about 12 seconds. If it keeps happening, switch to another DNS server, such as `8.8.8.8` |
 
 ## Known limits
 

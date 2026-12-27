@@ -11,7 +11,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, ingest, main, models, rag
+from app import config, db as database, ingest, main, models, rag
 from app.chunking import MAX_CHARS, chunk
 
 URL = os.environ.get("TEST_DATABASE_URL")
@@ -124,6 +124,29 @@ def test_ingest_gives_up_when_the_limit_never_clears(monkeypatch):
     monkeypatch.setattr(ingest.time, "sleep", lambda s: None)
     with pytest.raises(models.RateLimited):
         ingest.embed_all(None, ["a"])
+
+
+def test_database_connection_is_retried(monkeypatch):
+    tries = []
+
+    def connect(*args, **kwargs):
+        tries.append(1)
+        if len(tries) < 3:
+            raise psycopg.OperationalError("failed to resolve host")
+        return "connection"
+    monkeypatch.setattr(database.psycopg, "connect", connect)
+    monkeypatch.setattr(database.time, "sleep", lambda s: None)
+    assert database.connect() == "connection" and len(tries) == 3
+
+
+def test_unreachable_database_gives_a_clear_message(monkeypatch):
+    def connect(*args, **kwargs):
+        raise psycopg.OperationalError("failed to resolve host 'secret-host'")
+    monkeypatch.setattr(database.psycopg, "connect", connect)
+    monkeypatch.setattr(database, "RETRY_SECONDS", 0)
+    response = ask(TestClient(main.app))
+    assert response.status_code == 503 and "database" in response.json()["detail"]
+    assert "secret-host" not in response.text
 
 
 @needs_db

@@ -5,9 +5,7 @@ Calls the real models, so each run costs a small amount. Exits with 1 if a targe
 import json
 import sys
 
-import psycopg
-
-from app import config, rag
+from app import config, db, rag
 from app.logs import log, request_id, setup
 
 TARGETS = {"retrieval": 0.9, "correct": 0.85, "refusal": 0.9}
@@ -22,7 +20,7 @@ def main():
     lines = (config.ROOT / "evals" / "golden.jsonl").read_text().splitlines()
     cases = [json.loads(line) for line in lines if line.strip()]
     scores, cost = {name: [] for name in TARGETS}, 0.0
-    with psycopg.connect(config.DATABASE_URL, autocommit=True) as conn:
+    with db.connect() as conn:
         for n, case in enumerate(cases, 1):
             request_id.set(f"eval-{n}")
             log.info("case %d/%d: %s", n, len(cases), case["question"])

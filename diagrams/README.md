@@ -18,7 +18,7 @@ Nothing is saved until every batch is embedded, so a stopped run starts that fil
 
 ![Flowchart of answering a question](flow-question.png)
 
-If Voyage or Groq fails, the question is saved as an error and the browser gets a 502. If the database can't be reached, nothing can be saved and the browser gets a 500.
+If Voyage or Groq fails, the question is saved as an error and the browser gets a 502. If the database can't be reached after about 12 seconds of retries, nothing is saved and the browser gets a 503.
 
 ## Sequence: one question
 
