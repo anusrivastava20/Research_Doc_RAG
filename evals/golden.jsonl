@@ -1,0 +1,13 @@
+{"question": "What value of k does reciprocal rank fusion use?", "must_include": ["60"], "source_text": "reciprocal rank fusion"}
+{"question": "In two-stage retrieval, how many documents are retrieved first and how many are kept after reranking?", "must_include": ["50", "3"], "source_text": "bi-encoder"}
+{"question": "Which four core metrics does RAGAS use?", "must_include": ["faithfulness", "context precision", "context recall"], "source_text": "context recall"}
+{"question": "What makes up the TruLens RAG Triad?", "must_include": ["groundedness", "context relevance"], "source_text": "groundedness"}
+{"question": "What is the longest input BGE-M3 supports?", "must_include": ["8192|8,192"], "source_text": "8192"}
+{"question": "When is fixed-size chunking a good choice?", "must_include": ["simple|FAQ"], "source_text": "faq systems"}
+{"question": "What is the downside of deploying RAG on serverless?", "must_include": ["cold start|cold-start"], "source_text": "cold start"}
+{"question": "How many malicious passages does the BadRAG attack need?", "must_include": ["10|ten"], "source_text": "malicious passages"}
+{"question": "Why split a RAG system into microservices?", "must_include": ["independent"], "source_text": "independent scaling"}
+{"question": "How can you prevent hallucination caused by insufficient context?", "must_include": ["confidence"], "source_text": "confidence thresholds"}
+{"question": "What does Neon charge for storage?", "answerable": false}
+{"question": "What salary does a RAG engineer earn in India?", "answerable": false}
+{"question": "Who won the 2023 Cricket World Cup?", "answerable": false}

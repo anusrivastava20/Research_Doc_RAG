@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper assistant</title>
+<style>
+  body { font: 16px/1.55 system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; color: #1c2430; background: #fff; }
+  form { display: flex; gap: .5rem; }
+  input { flex: 1; min-width: 0; font: inherit; padding: .6rem .75rem; border: 1px solid #8a94a3; border-radius: 6px; }
+  button { font: inherit; padding: .6rem 1.1rem; border: 0; border-radius: 6px; background: #155e52; color: #fff; }
+  button:disabled { opacity: .6; }
+  #answer { white-space: pre-wrap; margin-top: 1.5rem; }
+  details { border-top: 1px solid #d5dae1; padding: .6rem 0; }
+  details p { white-space: pre-wrap; color: #48525f; }
+  small { color: #5a6472; }
+</style>
+<h1>Paper assistant</h1>
+<p>Ask about engineering RAG systems. Every answer shows the page it came from.</p>
+<form id="form">
+  <input id="question" aria-label="Your question" placeholder="When should I rerank results?" minlength="3" maxlength="500" required>
+  <button>Ask</button>
+</form>
+<div id="answer" aria-live="polite"></div>
+<div id="sources"></div>
+<p><small>Source: <a href="https://arxiv.org/abs/2601.05264">Engineering the RAG Stack</a> by Dean Wampler, Dave Nielson and Alireza Seddighi, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Answers are AI-generated summaries. Questions are logged, so don't enter personal details.</small></p>
+<script>
+  const $ = id => document.getElementById(id);
+  // Shown in the browser console; choose the "Verbose" level to see them.
+  const debug = (...parts) => console.debug("[paper-assistant]", ...parts);
+  $("form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.target.querySelector("button");
+    button.disabled = true;
+    $("sources").replaceChildren();
+    $("answer").textContent = "Searching the documents…";
+    const started = performance.now();
+    debug("1. sending question to /api/ask");
+    try {
+      const response = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: $("question").value }),
+      });
+      debug(`2. server replied ${response.status} in ${Math.round(performance.now() - started)} ms`);
+      const data = await response.json();
+      debug("3. response body", data);
+      if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Please check your question.");
+      $("answer").textContent = data.answer;
+      for (const s of data.sources) {
+        const item = document.createElement("details");
+        const title = document.createElement("summary");
+        const excerpt = document.createElement("p");
+        title.textContent = `[${s.number}] ${s.document}, page ${s.page}`;
+        excerpt.textContent = s.excerpt;
+        item.append(title, excerpt);
+        $("sources").append(item);
+      }
+      debug(`4. showing the answer with ${data.sources.length} source(s)`);
+    } catch (error) {
+      debug("request failed", error);
+      $("answer").textContent = error instanceof SyntaxError ? "The server had a problem. Please try again." : error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</html>
