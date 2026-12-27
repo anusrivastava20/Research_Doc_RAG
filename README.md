@@ -9,7 +9,7 @@ A small RAG app that answers questions about building RAG systems and cites the 
 | **One-time** | Read, split, embed and save each document | Once per document, again if the file changes |
 | **Online** | Check limits, search, rerank, answer, check citations, log | Every question |
 
-![High-level design: a one-time path loads the paper into Postgres; an online path searches it and answers each question](diagrams/high-level-design.svg)
+![High-level design: a one-time path loads the paper into Postgres; an online path searches it and answers each question](diagrams/high-level-design.png)
 
 **[See all the diagrams](diagrams/README.md)**: flow, sequence, system and data flow.
 
